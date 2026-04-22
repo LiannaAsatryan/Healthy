@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  name           String?
+  age            Int?
+  sex            String?
+  height         Float?
+  weight         Float?
+  goal           String?
+  activityLevel  String?
+  caloricTarget  Int?
+  createdAt      DateTime  @default(now())
+
+  meals     Meal[]
+  habits    Habit[]
+  habitLogs HabitLog[]
+  patterns  Pattern[]
+}
+
+model Meal {
+  id             String     @id @default(cuid())
+  userId         String
+  name           String
+  mealType       String
+  loggedAt       DateTime   @default(now())
+  totalCalories  Int
+  protein        Float
+  carbs          Float
+  fat            Float
+  notes          String?
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealItems MealItem[]
+}
+
+model MealItem {
+  id        String @id @default(cuid())
+  mealId    String
+  name      String
+  quantity  Float
+  unit      String
+  calories  Int
+
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
+}
+
+model Habit {
+  id          String @id @default(cuid())
+  userId      String
+  name        String
+  type        String
+  targetValue Float
+  unit        String
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habitLogs HabitLog[]
+}
+
+model HabitLog {
+  id        String   @id @default(cuid())
+  habitId   String
+  userId    String
+  date      DateTime
+  value     Float
+  completed Boolean  @default(false)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Pattern {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  description String
+  detectedAt  DateTime @default(now())
+  severity    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Healthy — Diet & Habit Coach
 
-## Getting Started
+A mobile-first web app for tracking meals, building healthy habits, and getting AI-powered coaching through a conversational interface.
 
-First, run the development server:
+## Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router) + TypeScript strict |
+| Styling | Tailwind CSS v4 + shadcn/ui |
+| Database | PostgreSQL + Prisma 5 |
+| Auth | NextAuth.js v5 (email/password) |
+| Server state | TanStack React Query v5 |
+| Client state | Zustand v5 |
+| Validation | Zod v4 |
+| Charts | Recharts |
+| PDF export | @react-pdf/renderer |
+| AI | Anthropic Claude API |
+| Package manager | pnpm |
+
+## Prerequisites
+
+- Node.js 18+
+- pnpm 9+
+- PostgreSQL running locally (or a connection string)
+
+## Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Clone the repo
+git clone <repo-url>
+cd healthy
+
+# Install dependencies
+pnpm install
+
+# Copy env file and fill in your values
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Edit `.env` with your values:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/healthy"
+NEXTAUTH_SECRET="generate-with: openssl rand -base64 32"
+NEXTAUTH_URL="http://localhost:3000"
+ANTHROPIC_API_KEY="sk-ant-..."
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
 
-## Learn More
+## Database Setup
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Run migrations
+pnpm prisma migrate dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# (Optional) Seed the database
+pnpm prisma db seed
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Open Prisma Studio
+pnpm prisma studio
+```
 
-## Deploy on Vercel
+## Running Locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000).
+
+## Code Quality
+
+```bash
+# Lint
+pnpm lint
+
+# Format
+pnpm prettier --write .
+
+# Type check
+pnpm tsc --noEmit
+```
+
+Commits are linted with commitlint (conventional commits). Husky runs lint-staged on pre-commit.
+
+## Folder Structure
+
+```
+app/
+  (auth)/          # /login, /register
+  (dashboard)/     # / (overview), /meals, /habits, /coach, /analytics, /profile
+
+components/
+  ui/              # shadcn/ui components
+  features/        # Feature-specific components (meals, habits, coach, charts, profile)
+
+lib/
+  prisma.ts        # DB client singleton
+  claude.ts        # Anthropic API wrapper
+  pdf.ts           # PDF export helpers
+  auth.ts          # NextAuth config
+
+prisma/
+  schema.prisma    # Database schema
+```
+
+## Contributing
+
+1. Branch from `main` with a descriptive name: `feat/meal-logging`
+2. Follow conventional commits: `feat:`, `fix:`, `chore:`, etc.
+3. Run `pnpm lint` and `pnpm tsc --noEmit` before pushing
+4. Open a PR and fill in the template
